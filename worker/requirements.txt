@@ -1,0 +1,6 @@
+pika
+awkward
+uproot
+vector
+requests
+aiohttp

@@ -1,0 +1,40 @@
+services:
+  rabbitmq:
+    image: rabbitmq:3-management
+    networks:
+      - rabbit
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "check_running"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
+
+  data:
+    build:
+      context: ./data
+    networks:
+      - rabbit
+    volumes:
+      - atlas_analysis:/outputs
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+  worker:
+    build: 
+      context: ./worker    
+    networks:
+      - rabbit
+    volumes:
+      - atlas_analysis:/outputs
+    depends_on:
+      rabbitmq:
+        condition: service_healthy
+
+volumes:
+  atlas_analysis:
+
+networks:
+  rabbit:
+    driver: bridge
